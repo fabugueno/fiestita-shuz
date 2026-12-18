@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { lineas, type Producto } from "@/content/site";
 import { etiqueta } from "@/lib/cotizacion";
 import { useCotizacion } from "@/lib/useCotizacion";
@@ -16,6 +16,12 @@ export function Variantes({ producto }: { producto: Producto }) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const v = producto.variantes;
   const alternar = (o: string) => setElegidas((l) => (l.includes(o) ? l.filter((x) => x !== o) : [...l, o]));
+
+  // Next conserva el estado de la página al volver con "atrás": sin esto el modal reaparecería abierto.
+  useEffect(() => {
+    const d = dialogo.current;
+    return () => d?.close();
+  }, []);
 
   const agregarACotizacion = () => {
     // en el orden en que aparecen, no en el que se marcaron
@@ -35,7 +41,7 @@ export function Variantes({ producto }: { producto: Producto }) {
             {v.opciones.map((o) => (
               <label
                 key={o}
-                className="flex min-h-11 cursor-pointer items-center rounded-full border border-frambuesa/30 bg-crema px-5 font-bold text-frambuesa-oscuro transition-colors hover:border-frambuesa has-checked:border-frambuesa has-checked:bg-frambuesa has-checked:text-white has-focus-visible:outline-[3px] has-focus-visible:outline-offset-2 has-focus-visible:outline-frambuesa-oscuro"
+                className="flex min-h-11 cursor-pointer items-center rounded-full border-2 border-frambuesa bg-crema px-5 font-bold text-frambuesa-oscuro transition-colors hover:border-frambuesa has-checked:border-frambuesa has-checked:bg-frambuesa has-checked:text-white has-focus-visible:outline-[3px] has-focus-visible:outline-offset-2 has-focus-visible:outline-frambuesa-oscuro"
               >
                 <input type="checkbox" className="sr-only" checked={elegidas.includes(o)} onChange={() => alternar(o)} />
                 {o}
@@ -85,12 +91,13 @@ export function Variantes({ producto }: { producto: Producto }) {
           </ul>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/#carta"
+              href="/#productos"
+              onClick={() => dialogo.current?.close()}
               className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full border-2 border-frambuesa px-4 text-center font-bold whitespace-nowrap text-frambuesa-oscuro hover:bg-rosa"
             >
               Agregar otro servicio
             </Link>
-            <Link href="/#arma" className="btn flex-1 justify-center">
+            <Link href="/#arma" onClick={() => dialogo.current?.close()} className="btn flex-1 justify-center">
               Ir a la cotización
             </Link>
           </div>

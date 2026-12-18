@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Paleta tomada del logo: frambuesa sobre crema rosada, cacao para el texto, mantequilla como único acento. */
+/* Paleta tomada del logo: frambuesa sobre crema rosada, cacao para el texto. */
 @theme {
   --color-frambuesa: #c2264e;
   --color-frambuesa-oscuro: #8a1b39;
@@ -8,12 +8,11 @@
   --color-crema: #fff7f4;
   --color-cacao: #3b1f28;
   --color-cacao-suave: #6e4f58;
-  --color-mantequilla: #f6d38a;
   --color-linea: #ecd3d9;
 }
 
 @theme inline {
-  --font-display: var(--font-righteous), system-ui, sans-serif;
+  --font-display: var(--font-titulos), system-ui, sans-serif;
   --font-sans: var(--font-quicksand), system-ui, sans-serif;
 }
 
@@ -27,45 +26,70 @@ body {
   outline-offset: 3px;
 }
 .oscuro :focus-visible {
-  outline-color: var(--color-mantequilla);
+  outline-color: var(--color-crema);
+}
+/* Tarjeta clara dentro de una sección oscura */
+.oscuro .claro :focus-visible {
+  outline-color: var(--color-frambuesa-oscuro);
 }
 
 @layer components {
-  /* Títulos: Righteous, retro redondeada como las letras del logo */
+  /* Títulos: Fredoka, redondeada y cálida como las letras del logo */
   .titulo {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.005em;
-    line-height: 1.02;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
     text-wrap: balance;
   }
+  /* Botón con borde inferior: se "presiona" al hacer clic, como un sello retro */
   .btn {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
     min-height: 3rem;
-    padding: 0.7rem 1.4rem;
+    padding: 0.7rem 1.5rem;
     border-radius: 999px;
     background: var(--color-frambuesa);
     color: #fff;
     font-weight: 700;
     font-size: 1.0625rem;
     line-height: 1.2;
-    transition: background-color 0.15s, transform 0.1s;
+    box-shadow: 0 4px 0 var(--color-frambuesa-oscuro);
+    transition: background-color 0.15s, transform 0.1s, box-shadow 0.1s;
   }
   .btn:hover {
-    background: var(--color-frambuesa-oscuro);
+    background: #d12c58;
   }
   .btn:active {
-    transform: translateY(1px);
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--color-frambuesa-oscuro);
   }
-  /* Variante clara, para fondos frambuesa o video */
+  /* Variante clara, para fondos frambuesa */
   .btn-claro {
     background: var(--color-crema);
     color: var(--color-frambuesa-oscuro);
   }
   .btn-claro:hover {
-    background: var(--color-rosa);
+    background: #fff;
+  }
+  /* Acción secundaria sobre fondos claros */
+  .btn-contorno {
+    background: transparent;
+    color: var(--color-frambuesa-oscuro);
+    border: 2px solid var(--color-frambuesa);
+    box-shadow: none;
+  }
+  .btn-contorno:hover {
+    background: var(--color-crema);
+  }
+  .btn-contorno:active {
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+  /* Toldo de carrito: rayas frambuesa y crema, el motivo de las cajas de palomitas */
+  .toldo {
+    background: repeating-linear-gradient(90deg, var(--color-frambuesa) 0 2rem, var(--color-crema) 2rem 4rem);
   }
 }
 

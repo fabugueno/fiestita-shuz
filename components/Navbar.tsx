@@ -3,6 +3,7 @@ import Link from "next/link";
 import logo from "@/content/fotos/logo-256.png";
 import { sitio } from "@/content/site";
 import { BotonWsp } from "@/components/BotonWsp";
+import { MenuMovil } from "@/components/MenuMovil";
 
 const enlaces = [
   // Con "/" delante funcionan también desde las páginas de producto.
@@ -39,7 +40,7 @@ export function Navbar() {
             <BotonWsp className="btn-claro">Cotizar</BotonWsp>
           </div>
 
-          <details className="group relative lg:hidden">
+          <MenuMovil>
             <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-full border border-white/60 px-5 font-bold [&::-webkit-details-marker]:hidden">
               Menú
             </summary>
@@ -57,7 +58,7 @@ export function Navbar() {
                 <BotonWsp className="w-full justify-center">Cotizar</BotonWsp>
               </div>
             </div>
-          </details>
+          </MenuMovil>
         </div>
       </div>
     </header>

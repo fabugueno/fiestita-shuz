@@ -26,7 +26,7 @@ export default async function Home() {
 
   return (
     <>
-      {promo && <p className="bg-mantequilla px-4 py-2 text-center font-bold">{promo.texto}</p>}
+      {promo && <p className="bg-rosa px-4 py-2 text-center font-bold text-frambuesa-oscuro">{promo.texto}</p>}
 
       <Navbar />
 
@@ -58,18 +58,18 @@ export default async function Home() {
                 la máquina, el algodón que los niños ven crecer. Llegamos antes de la hora, montamos, atendemos y
                 desmontamos al terminar. Tú solo disfrutas la fiesta.
               </p>
-              <ul className="mt-8 grid gap-3 border-t border-linea pt-6 sm:grid-cols-3">
-                <li>
-                  <span className="titulo block text-2xl text-frambuesa">3 horas</span>
-                  <span className="text-[0.9375rem] text-cacao-suave">de servicio base</span>
+              <ul className="mt-10 grid gap-6 border-t-2 border-frambuesa/25 pt-8 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-linea">
+                <li className="sm:pr-5">
+                  <span className="titulo block text-3xl whitespace-nowrap text-frambuesa">3 horas</span>
+                  <span className="text-base text-cacao-suave">de servicio base</span>
                 </li>
-                <li>
-                  <span className="titulo block text-2xl text-frambuesa">Montaje</span>
-                  <span className="text-[0.9375rem] text-cacao-suave">y desmontaje incluidos</span>
+                <li className="sm:px-5">
+                  <span className="titulo block text-3xl whitespace-nowrap text-frambuesa">Montaje</span>
+                  <span className="text-base text-cacao-suave">y desmontaje incluidos</span>
                 </li>
-                <li>
-                  <span className="titulo block text-2xl text-frambuesa">{comunas.length} comunas</span>
-                  <span className="text-[0.9375rem] text-cacao-suave">del valle</span>
+                <li className="sm:pl-5">
+                  <span className="titulo block text-3xl whitespace-nowrap text-frambuesa">{comunas.length} comunas</span>
+                  <span className="text-base text-cacao-suave">del valle</span>
                 </li>
               </ul>
             </div>
@@ -78,7 +78,7 @@ export default async function Home() {
 
         <Carrusel />
 
-        <section id="arma" aria-labelledby="arma-t" className="oscuro scroll-mt-24 bg-cacao py-20 text-crema sm:py-28">
+        <section id="arma" aria-labelledby="arma-t" className="oscuro scroll-mt-24 bg-frambuesa-oscuro py-20 text-crema sm:py-28">
           <div className={contenedor}>
             <h2 id="arma-t" className={h2}>
               Arma tu fiesta
@@ -93,7 +93,7 @@ export default async function Home() {
         <section id="cobertura" aria-labelledby="cobertura-t" className="scroll-mt-24 py-20 sm:py-28">
           <div className={`${contenedor} grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-16`}>
             <div>
-              <h2 id="cobertura-t" className={h2}>
+              <h2 id="cobertura-t" className={`${h2} text-frambuesa`}>
                 Dónde llegamos
               </h2>
               <p className="mt-3 max-w-md text-cacao-suave">
@@ -113,7 +113,7 @@ export default async function Home() {
         <section id="preguntas" aria-labelledby="preguntas-t" className="scroll-mt-24 bg-rosa py-20 sm:py-28">
           <div className={`${contenedor} grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16`}>
             <div>
-              <h2 id="preguntas-t" className={h2}>
+              <h2 id="preguntas-t" className={`${h2} text-frambuesa`}>
                 Preguntas frecuentes
               </h2>
               <BotonWsp className="mt-8">Preguntar por WhatsApp</BotonWsp>

@@ -19,6 +19,9 @@ function distancia(i: number, activo: number) {
   return d;
 }
 
+const flecha =
+  "grid size-12 cursor-pointer place-items-center rounded-full bg-crema text-frambuesa-oscuro shadow-md shadow-frambuesa-oscuro/15 transition-colors hover:bg-white";
+
 const consulta = "(prefers-reduced-motion: reduce)";
 const suscribir = (cb: () => void) => {
   const m = window.matchMedia(consulta);
@@ -54,7 +57,7 @@ export function Carrusel() {
     <section
       id="carta"
       aria-labelledby="carta-t"
-      className="scroll-mt-24 overflow-x-clip bg-rosa py-20 sm:py-28"
+      className="relative scroll-mt-24 overflow-x-clip bg-rosa pt-24 pb-20 sm:pt-32 sm:pb-28"
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") ir(-1);
         else if (e.key === "ArrowRight") ir(1);
@@ -64,21 +67,24 @@ export function Carrusel() {
       onFocus={() => setEncima(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setEncima(false)}
     >
+      {/* Toldo del carrito: las rayas de las cajas de palomitas marcan el inicio de la carta */}
+      <div aria-hidden="true" className="toldo absolute inset-x-0 top-0 h-4 sm:h-5" />
       <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
-        <h2 id="carta-t" className="titulo text-4xl sm:text-5xl lg:text-6xl">
+        <h2 id="carta-t" className="titulo text-4xl text-frambuesa sm:text-5xl lg:text-6xl">
           Nuestra carta
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-cacao-suave">
-          Disfruta de los mejores sabores ¡Combinalos como quieras!
+          Mira cada producto con las flechas o deslizando. Combina los que quieras en una misma fiesta.
         </p>
       </div>
 
       <div
+        id="productos"
         ref={region}
         tabIndex={-1}
         aria-roledescription="carrusel"
         aria-label="Productos. Usa las flechas para cambiar de producto."
-        className="mt-12 outline-offset-8"
+        className="mt-12 scroll-mt-28 outline-offset-8"
       >
         {/* Todas las tarjetas en la misma celda; el desplazamiento depende de su distancia al activo */}
         <div
@@ -113,7 +119,13 @@ export function Carrusel() {
                   visible ? "" : "pointer-events-none"
                 }`}
               >
-                <div className="relative aspect-square overflow-hidden rounded-full bg-crema shadow-lg shadow-frambuesa-oscuro/15">
+                <div
+                  className={`relative aspect-square overflow-hidden rounded-full bg-crema ${
+                    centro
+                      ? "ring-[6px] ring-crema shadow-[10px_10px_0_var(--color-frambuesa)]"
+                      : "shadow-lg shadow-frambuesa-oscuro/15"
+                  }`}
+                >
                   {foto && (
                     <Image
                       src={foto.src}
@@ -142,9 +154,9 @@ export function Carrusel() {
                 <div
                   aria-hidden={centro ? undefined : true}
                   inert={!centro}
-                  className={`mt-5 text-center transition-opacity duration-300 ${centro ? "opacity-100" : "opacity-0"}`}
+                  className={`mt-8 text-center transition-opacity duration-300 ${centro ? "opacity-100" : "opacity-0"}`}
                 >
-                    <h3 className="titulo text-3xl">{p.nombre}</h3>
+                    <h3 className="titulo text-4xl text-frambuesa-oscuro">{p.nombre}</h3>
                     <p className="mt-1 text-cacao-suave">{p.descripcion}</p>
                     <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
                       <Link href={`/productos/${p.id}`} className="btn">
@@ -170,10 +182,22 @@ export function Carrusel() {
           {`${actual.nombre}, ${activo + 1} de ${total}`}
         </p>
 
-        <div aria-hidden="true" className="mt-8 flex justify-center gap-2">
-          {productos.map((p, i) => (
-            <span key={p.id} className={`size-2.5 rounded-full ${i === activo ? "bg-frambuesa" : "bg-frambuesa/25"}`} />
-          ))}
+        <div className="mt-8 flex items-center justify-center gap-4">
+          <button type="button" onClick={() => ir(-1)} aria-label="Producto anterior" className={flecha}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m15 5-7 7 7 7" />
+            </svg>
+          </button>
+          <div aria-hidden="true" className="flex gap-2">
+            {productos.map((p, i) => (
+              <span key={p.id} className={`size-2.5 rounded-full ${i === activo ? "bg-frambuesa" : "bg-frambuesa/25"}`} />
+            ))}
+          </div>
+          <button type="button" onClick={() => ir(1)} aria-label="Producto siguiente" className={flecha}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m9 5 7 7-7 7" />
+            </svg>
+          </button>
         </div>
       </div>
     </section>

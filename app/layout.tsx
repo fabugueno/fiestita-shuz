@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Quicksand, Righteous } from "next/font/google";
+import { Fredoka, Quicksand } from "next/font/google";
 import { sitio } from "@/content/site";
 import "./globals.css";
 
-const righteous = Righteous({ variable: "--font-righteous", subsets: ["latin"], weight: "400" });
+const fredoka = Fredoka({ variable: "--font-titulos", subsets: ["latin"], weight: "600" });
 const quicksand = Quicksand({ variable: "--font-quicksand", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const viewport: Viewport = { themeColor: "#c2264e" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CL" className={`${righteous.variable} ${quicksand.variable} antialiased`}>
+    <html lang="es-CL" className={`${fredoka.variable} ${quicksand.variable} antialiased`}>
       <body className="font-sans text-[1.0625rem] leading-relaxed font-medium">{children}</body>
     </html>
   );

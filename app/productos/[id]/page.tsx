@@ -41,7 +41,7 @@ export default async function ProductoPage({ params }: PageProps<"/productos/[id
         <section aria-labelledby="producto-t" className="py-12 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <Link
-              href="/#carta"
+              href="/#productos"
               className="inline-flex min-h-11 items-center font-bold text-frambuesa-oscuro underline underline-offset-4"
             >
               Volver a la carta
