@@ -4,15 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { fotosProducto } from "@/content/fotos";
-import { lineas, sitio } from "@/content/site";
+import { sitio } from "@/content/site";
+import type { ProductoPublico } from "@/lib/catalogo";
 import { enlaceWhatsApp, mensajeFiesta } from "@/lib/whatsapp";
 
-const productos = lineas.flatMap((l) => l.productos.filter((p) => p.activo).map((p) => ({ ...p, linea: l.id })));
-const total = productos.length;
 const INTERVALO = 10000;
 
 // Distancia más corta entre el producto i y el activo, dando la vuelta (el carrusel es circular).
-function distancia(i: number, activo: number) {
+function distancia(i: number, activo: number, total: number) {
   let d = (i - activo) % total;
   if (d > total / 2) d -= total;
   if (d < -total / 2) d += total;
@@ -29,7 +28,8 @@ const suscribir = (cb: () => void) => {
   return () => m.removeEventListener("change", cb);
 };
 
-export function Carrusel() {
+export function Carrusel({ productos }: { productos: ProductoPublico[] }) {
+  const total = productos.length;
   const [activo, setActivo] = useState(0);
   const [encima, setEncima] = useState(false);
   const [manual, setManual] = useState(false);
@@ -43,15 +43,16 @@ export function Carrusel() {
   };
 
   useEffect(() => {
-    if (reducido || encima) return;
+    if (reducido || encima || total === 0) return;
     const t = setInterval(() => {
       setManual(false);
       setActivo((a) => (a + 1) % total);
     }, INTERVALO);
     return () => clearInterval(t);
-  }, [reducido, encima]);
+  }, [reducido, encima, total]);
 
-  const actual = productos[activo];
+  if (total === 0) return null;
+  const actual = productos[activo] ?? productos[0];
 
   return (
     <section
@@ -98,7 +99,7 @@ export function Carrusel() {
           }}
         >
           {productos.map((p, i) => {
-            const d = distancia(i, activo);
+            const d = distancia(i, activo, total);
             const centro = d === 0;
             const visible = Math.abs(d) <= 2;
             const foto = fotosProducto[p.id];
@@ -126,15 +127,25 @@ export function Carrusel() {
                       : "shadow-lg shadow-frambuesa-oscuro/15"
                   }`}
                 >
-                  {foto && (
+                  {p.fotoUrl ? (
                     <Image
-                      src={foto.src}
-                      alt={centro ? foto.alt : ""}
+                      src={p.fotoUrl}
+                      alt={centro ? `Foto de ${p.nombre}` : ""}
                       fill
-                      placeholder="blur"
                       sizes="(min-width: 640px) 288px, 62vw"
                       className="object-cover"
                     />
+                  ) : (
+                    foto && (
+                      <Image
+                        src={foto.src}
+                        alt={centro ? foto.alt : ""}
+                        fill
+                        placeholder="blur"
+                        sizes="(min-width: 640px) 288px, 62vw"
+                        className="object-cover"
+                      />
+                    )
                   )}
                   {!centro && visible && (
                     <button
@@ -179,7 +190,7 @@ export function Carrusel() {
         </div>
 
         <p aria-live={manual ? "polite" : "off"} className="sr-only">
-          {`${actual.nombre}, ${activo + 1} de ${total}`}
+          {`${actual.nombre}, ${Math.min(activo, total - 1) + 1} de ${total}`}
         </p>
 
         <div className="mt-8 flex items-center justify-center gap-4">

@@ -11,7 +11,8 @@
     "postinstall": "prisma generate",
     "db:migrar": "prisma migrate dev",
     "db:generar": "prisma generate",
-    "admin:crear": "node --env-file=.env scripts/crear-admin.mts"
+    "admin:crear": "node --env-file=.env scripts/crear-admin.mts",
+    "catalogo:sembrar": "node --env-file=.env scripts/sembrar-catalogo.mts"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",

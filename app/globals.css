@@ -9,6 +9,9 @@
   --color-cacao: #3b1f28;
   --color-cacao-suave: #6e4f58;
   --color-linea: #ecd3d9;
+  /* Estado en el panel: visible en el sitio / oculto. */
+  --color-activo: #1f9d55;
+  --color-inactivo: #d92d20;
 }
 
 @theme inline {

@@ -9,6 +9,7 @@ import { HeroVideo } from "@/components/HeroVideo";
 import { Navbar } from "@/components/Navbar";
 import { fotoHero } from "@/content/fotos";
 import { comunas, faq, promos, sitio } from "@/content/site";
+import { catalogoPublico, productosDe } from "@/lib/catalogo";
 
 // Se recalcula cada hora para que las promociones aparezcan y expiren solas.
 async function promoVigente() {
@@ -22,7 +23,8 @@ const contenedor = "mx-auto max-w-6xl px-4 sm:px-6";
 const h2 = "titulo text-4xl sm:text-5xl lg:text-6xl";
 
 export default async function Home() {
-  const promo = await promoVigente();
+  const [promo, catalogo] = await Promise.all([promoVigente(), catalogoPublico()]);
+  const productos = productosDe(catalogo);
 
   return (
     <>
@@ -76,7 +78,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <Carrusel />
+        <Carrusel productos={productos} />
 
         <section id="arma" aria-labelledby="arma-t" className="oscuro scroll-mt-24 bg-frambuesa-oscuro py-20 text-crema sm:py-28">
           <div className={contenedor}>
@@ -86,7 +88,7 @@ export default async function Home() {
             <p className="mt-3 mb-12 max-w-xl text-crema/80">
               Marca lo que te interesa y te dejamos el mensaje listo para enviar.
             </p>
-            <ArmaTuFiesta />
+            <ArmaTuFiesta productos={productos} />
           </div>
         </section>
 

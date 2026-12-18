@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { lineas, type Producto } from "@/content/site";
+import type { ProductoPublico } from "@/lib/catalogo";
 import { etiqueta } from "@/lib/cotizacion";
 import { useCotizacion } from "@/lib/useCotizacion";
 
-const nombres = Object.fromEntries(lineas.flatMap((l) => l.productos).map((p) => [p.id, p.nombre]));
-
 // Marca tipos o sabores y agrega el producto a la cotización, que se completa en "Arma tu fiesta".
-export function Variantes({ producto }: { producto: Producto }) {
+export function Variantes({ producto, nombres, alEnfocar }: { producto: ProductoPublico; nombres: Record<string, string>; alEnfocar?: (nombre: string | null) => void }) {
   const { items, agregar } = useCotizacion();
   const [elegidas, setElegidas] = useState<string[]>([]);
   const [agregado, setAgregado] = useState("");
   const dialogo = useRef<HTMLDialogElement>(null);
   const v = producto.variantes;
-  const alternar = (o: string) => setElegidas((l) => (l.includes(o) ? l.filter((x) => x !== o) : [...l, o]));
+  // La ficha muestra la última variante marcada; al desmarcarla vuelve a la anterior o al producto.
+  const alternar = (o: string) => {
+    const nuevas = elegidas.includes(o) ? elegidas.filter((x) => x !== o) : [...elegidas, o];
+    setElegidas(nuevas);
+    alEnfocar?.(nuevas.at(-1) ?? null);
+  };
 
   // Next conserva el estado de la página al volver con "atrás": sin esto el modal reaparecería abierto.
   useEffect(() => {

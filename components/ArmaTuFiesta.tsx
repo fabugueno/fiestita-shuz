@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
-import { comunas, lineas, tiposEvento, sitio } from "@/content/site";
+import { comunas, tiposEvento, sitio } from "@/content/site";
+import type { ProductoPublico } from "@/lib/catalogo";
 import { etiqueta } from "@/lib/cotizacion";
 import { useCotizacion } from "@/lib/useCotizacion";
 import { mensajeFiesta, validarPedido, type Pedido } from "@/lib/whatsapp";
 import { BotonWsp } from "./BotonWsp";
-
-const productos = lineas.flatMap((l) => l.productos).filter((x) => x.activo);
 
 const campo =
   "mt-1.5 w-full min-h-12 rounded-xl border-2 border-cacao/50 bg-white px-3 text-base font-medium text-cacao focus:border-frambuesa aria-invalid:border-frambuesa aria-invalid:bg-rosa/60";
@@ -41,7 +40,7 @@ function AvisoError({ id, texto }: { id: string; texto?: string }) {
 
 // Los servicios vienen de la cotización guardada en el navegador (también se agregan desde la página de cada producto).
 // Evento, fecha, comuna e invitados no se guardan: solo arman el mensaje de WhatsApp.
-export function ArmaTuFiesta() {
+export function ArmaTuFiesta({ productos }: { productos: ProductoPublico[] }) {
   const { items, agregar, quitar } = useCotizacion();
   const [p, setP] = useState<Omit<Pedido, "servicios">>({ evento: "", fecha: "", comuna: "", invitados: "" });
   // Fecha de hoy tomada al intentar enviar; mientras sea null no se muestran errores.

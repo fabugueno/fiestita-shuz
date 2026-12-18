@@ -1,13 +1,11 @@
 "use client";
 
 import { useActionState, useState, type ReactNode } from "react";
+import { entrada } from "./estilos";
 import { useFormStatus } from "react-dom";
 import type { Estado } from "./acciones";
 
 type Accion = (estado: Estado, fd: FormData) => Promise<Estado>;
-
-export const entrada =
-  "mt-1.5 block w-full min-h-12 rounded-xl border border-cacao/25 bg-white px-3.5 text-base text-cacao focus:border-frambuesa";
 
 export function Campo({ etiqueta, ayuda, ...props }: { etiqueta: string; ayuda?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
@@ -81,6 +79,7 @@ export function Formulario({
   children,
   className = "grid gap-5",
   mensajeArriba = false,
+  botonFijo = false,
 }: {
   accion: Accion;
   boton: ReactNode;
@@ -88,16 +87,29 @@ export function Formulario({
   children?: ReactNode;
   className?: string;
   mensajeArriba?: boolean;
+  // En celular, el botón queda fijo sobre la barra de navegación (con su mensaje), para no tener que volver al final de un formulario largo.
+  botonFijo?: boolean;
 }) {
   const [estado, enviar] = useActionState(accion, undefined);
   return (
     <form action={enviar} className={className}>
-      {mensajeArriba && <Mensaje estado={estado} />}
+      {mensajeArriba && !botonFijo && <Mensaje estado={estado} />}
       {children}
-      <div>
-        <Enviar variante={variante}>{boton}</Enviar>
-      </div>
-      {!mensajeArriba && <Mensaje estado={estado} />}
+      {botonFijo ? (
+        <div className="sticky bottom-0 z-10 -mx-4 grid gap-2 border-t border-linea bg-crema px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+          <Mensaje estado={estado} />
+          <div>
+            <Enviar variante={variante}>{boton}</Enviar>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div>
+            <Enviar variante={variante}>{boton}</Enviar>
+          </div>
+          {!mensajeArriba && <Mensaje estado={estado} />}
+        </>
+      )}
     </form>
   );
 }

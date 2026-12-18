@@ -109,3 +109,105 @@ model Auditoria {
   @@index([createdAt])
   @@map("auditoria")
 }
+
+// ---------- Catálogo (Fase 2) ----------
+
+// Línea o categoría de la carta ("Carritos de comida rápida", "Máquinas para la fiesta").
+model Linea {
+  id        String     @id // identificador en minúsculas, ej. "comida"
+  nombre    String
+  bajada    String     @default("")
+  orden     Int
+  productos Producto[]
+
+  @@map("linea")
+}
+
+model Producto {
+  id             String     @id // va en la URL pública (/productos/<id>): no se cambia después de crearlo
+  lineaId        String
+  linea          Linea      @relation(fields: [lineaId], references: [id])
+  nombre         String
+  descripcion      String
+  descripcionLarga String   @default("")
+  activo         Boolean    @default(true)
+  orden          Int
+  // "Tipos" o "Sabores". Sin título, el producto no tiene variantes; con título y sin opciones la página pide consultarlas.
+  varianteTitulo String?
+  // Pesos chilenos enteros. Solo se ven en el panel; la landing no muestra precios.
+  precio         Int? // servicio base de 3 horas
+  costo          Int? // interno
+  variantes      Variante[]
+  historial      HistorialPrecio[]
+  // Foto propia subida desde el panel. Sin ella se usa la de content/fotos. Va en otra tabla para no cargar los bytes en cada consulta.
+  foto           FotoProducto?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([lineaId, orden])
+  @@map("producto")
+}
+
+model Variante {
+  id         String   @id @default(cuid())
+  productoId String
+  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  nombre     String
+  orden      Int
+  // Precio propio de la variante. Sin valor, se usa el del producto.
+  precio     Int?
+  // Texto y foto propios de la variante en la ficha del producto. Vacíos, se usan los del producto.
+  descripcionLarga String @default("")
+  foto       FotoVariante?
+
+  @@index([productoId, orden])
+  @@map("variante")
+}
+
+// Cada cambio de precio, costo u hora adicional: qué, de cuánto a cuánto, quién y cuándo. Solo se inserta.
+model HistorialPrecio {
+  id         String    @id @default(cuid())
+  // "precio" o "costo" del producto, "variante" o "hora_adicional"
+  campo      String
+  productoId String?
+  producto   Producto? @relation(fields: [productoId], references: [id], onDelete: SetNull)
+  detalle    String? // nombre de la variante, para que se entienda aunque se borre
+  anterior   Int?
+  nuevo      Int?
+  userId     String?
+  userNombre String?
+  createdAt  DateTime  @default(now())
+
+  @@index([productoId, createdAt])
+  @@index([createdAt])
+  @@map("historial_precio")
+}
+
+// Valores sueltos del negocio. Hoy: "hora_adicional" (pesos).
+model Ajuste {
+  clave String @id
+  valor String
+
+  @@map("ajuste")
+}
+
+// shortcut: la foto se guarda en la base de datos (hasta 4 MB); pasar a almacenamiento de objetos (R2) cuando haya cuenta y dominio.
+model FotoVariante {
+  varianteId  String   @id
+  variante    Variante @relation(fields: [varianteId], references: [id], onDelete: Cascade)
+  tipo        String
+  datos       Bytes
+  actualizada DateTime @default(now())
+
+  @@map("foto_variante")
+}
+
+model FotoProducto {
+  productoId  String   @id
+  producto    Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  tipo        String // image/jpeg, image/png o image/webp, detectado por los bytes y no por el nombre
+  datos       Bytes
+  actualizada DateTime @default(now())
+
+  @@map("foto_producto")
+}

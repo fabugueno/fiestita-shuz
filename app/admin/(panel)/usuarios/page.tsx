@@ -18,6 +18,14 @@ const ACCIONES: Record<string, string> = {
   usuario_reactivado: "Reactivó un usuario",
   enlace_contrasena_generado: "Generó un enlace de contraseña",
   sesiones_cerradas: "Cerró sesiones",
+  producto_creado: "Creó un producto",
+  producto_editado: "Editó un producto",
+  producto_activado: "Mostró un producto en el sitio",
+  producto_desactivado: "Ocultó un producto del sitio",
+  linea_creada: "Creó una línea",
+  linea_editada: "Editó una línea",
+  linea_borrada: "Borró una línea",
+  hora_adicional_editada: "Cambió la hora adicional",
 };
 
 export default async function Usuarios() {
@@ -110,8 +118,8 @@ export default async function Usuarios() {
         </h2>
         <p className="mt-1 text-[0.9375rem] text-cacao-suave">Últimos 40 registros de la bitácora de acceso.</p>
         <div className="mt-4 overflow-x-auto rounded-2xl bg-white">
-          <table className="w-full min-w-[36rem] text-left text-[0.9375rem]">
-            <thead className="border-b border-linea text-cacao-suave">
+          <table className="w-full text-left text-[0.9375rem] max-md:block md:min-w-[36rem]">
+            <thead className="border-b border-linea text-cacao-suave max-md:sr-only">
               <tr>
                 <th className="px-4 py-3 font-semibold">Fecha</th>
                 <th className="px-4 py-3 font-semibold">Quién</th>
@@ -119,16 +127,16 @@ export default async function Usuarios() {
                 <th className="px-4 py-3 font-semibold">IP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-linea">
+            <tbody className="divide-y divide-linea max-md:block">
               {actividad.map((a) => (
-                <tr key={a.id}>
-                  <td className="px-4 py-2.5 whitespace-nowrap">{fecha.format(a.createdAt)}</td>
-                  <td className="px-4 py-2.5">{a.user?.name ?? a.detalle ?? "Sin sesión"}</td>
-                  <td className="px-4 py-2.5">
+                <tr key={a.id} className="max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-2 max-md:px-4 max-md:py-3">
+                  <td data-label="Fecha" className="px-4 py-2.5 max-md:p-0 max-md:before:block max-md:before:text-xs max-md:before:font-semibold max-md:before:text-cacao-suave max-md:before:content-[attr(data-label)] whitespace-nowrap">{fecha.format(a.createdAt)}</td>
+                  <td data-label="Quién" className="px-4 py-2.5 max-md:p-0 max-md:before:block max-md:before:text-xs max-md:before:font-semibold max-md:before:text-cacao-suave max-md:before:content-[attr(data-label)]">{a.user?.name ?? a.detalle ?? "Sin sesión"}</td>
+                  <td data-label="Qué" className="px-4 py-2.5 max-md:p-0 max-md:before:block max-md:before:text-xs max-md:before:font-semibold max-md:before:text-cacao-suave max-md:before:content-[attr(data-label)]">
                     {ACCIONES[a.accion] ?? a.accion}
                     {a.user && a.detalle && <span className="text-cacao-suave">: {a.detalle}</span>}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-sm">{a.ip}</td>
+                  <td data-label="IP" className="px-4 py-2.5 max-md:p-0 max-md:before:block max-md:before:text-xs max-md:before:font-semibold max-md:before:text-cacao-suave max-md:before:content-[attr(data-label)] font-mono text-sm">{a.ip}</td>
                 </tr>
               ))}
             </tbody>

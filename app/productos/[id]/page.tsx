@@ -5,20 +5,27 @@ import { notFound } from "next/navigation";
 import { BotonWsp } from "@/components/BotonWsp";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { Variantes } from "@/components/Variantes";
+import { FichaProducto } from "@/components/FichaProducto";
 import { fotosProducto } from "@/content/fotos";
-import { lineas, sitio } from "@/content/site";
+import { sitio } from "@/content/site";
+import { catalogoPublico, productosDe } from "@/lib/catalogo";
+import { DESCRIPCION_ESTANDAR } from "@/lib/productos";
 
-const activos = lineas.flatMap((l) => l.productos.filter((p) => p.activo).map((p) => ({ producto: p, linea: l })));
-const buscar = (id: string) => activos.find((a) => a.producto.id === id);
+async function buscar(id: string) {
+  const lineas = await catalogoPublico();
+  const linea = lineas.find((l) => l.productos.some((p) => p.id === id));
+  const producto = linea?.productos.find((p) => p.id === id);
+  if (!linea || !producto) return null;
+  return { producto, linea, nombres: Object.fromEntries(productosDe(lineas).map((x) => [x.id, x.nombre])) };
+}
 
 // Una página estática por producto activo, generada en el build.
-export function generateStaticParams() {
-  return activos.map((a) => ({ id: a.producto.id }));
+export async function generateStaticParams() {
+  return productosDe(await catalogoPublico()).map((p) => ({ id: p.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/productos/[id]">): Promise<Metadata> {
-  const a = buscar((await params).id);
+  const a = await buscar((await params).id);
   if (!a) return {};
   return {
     title: `${a.producto.nombre} para tu fiesta | ${sitio.nombre}`,
@@ -27,11 +34,11 @@ export async function generateMetadata({ params }: PageProps<"/productos/[id]">)
 }
 
 export default async function ProductoPage({ params }: PageProps<"/productos/[id]">) {
-  const a = buscar((await params).id);
+  const a = await buscar((await params).id);
   if (!a) notFound();
-  const { producto: p, linea } = a;
+  const { producto: p, linea, nombres } = a;
   const foto = fotosProducto[p.id];
-  const otros = linea.productos.filter((x) => x.activo && x.id !== p.id);
+  const otros = linea.productos.filter((x) => x.id !== p.id);
 
   return (
     <>
@@ -47,33 +54,13 @@ export default async function ProductoPage({ params }: PageProps<"/productos/[id
               Volver a la carta
             </Link>
 
-            <div className="mt-6 grid items-start gap-10 md:grid-cols-2 lg:gap-16">
-              <div className="relative aspect-square overflow-hidden rounded-2xl bg-rosa">
-                {foto && (
-                  <Image
-                    src={foto.src}
-                    alt={foto.alt}
-                    fill
-                    preload
-                    placeholder="blur"
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                    className="object-cover"
-                  />
-                )}
-              </div>
-              <div className="md:pt-4">
-                <p className="font-bold text-frambuesa-oscuro">{linea.nombre}</p>
-                <h1 id="producto-t" className="titulo mt-2 text-5xl text-frambuesa sm:text-6xl">
-                  {p.nombre}
-                </h1>
-                <p className="mt-5 max-w-prose text-lg">{p.descripcion}</p>
-                <p className="mt-3 max-w-prose text-cacao-suave">
-                  Se prepara en el momento, frente a tus invitados. Servicio base de 3 horas, con montaje y desmontaje
-                  incluidos. La foto es referencial.
-                </p>
-                <Variantes producto={p} />
-              </div>
-            </div>
+            <FichaProducto
+              producto={p}
+              lineaNombre={linea.nombre}
+              foto={p.fotoUrl ? { src: p.fotoUrl, alt: `Foto de ${p.nombre}` } : foto ? { src: foto.src, alt: foto.alt } : null}
+              textoBase={p.descripcionLarga ?? DESCRIPCION_ESTANDAR}
+              nombres={nombres}
+            />
           </div>
         </section>
 
@@ -90,15 +77,25 @@ export default async function ProductoPage({ params }: PageProps<"/productos/[id
                     <li key={o.id}>
                       <Link href={`/productos/${o.id}`} className="group block text-center">
                         <span className="relative mx-auto block aspect-square w-full max-w-40 overflow-hidden rounded-full bg-crema shadow-md shadow-frambuesa-oscuro/15">
-                          {f && (
+                          {o.fotoUrl ? (
                             <Image
-                              src={f.src}
+                              src={o.fotoUrl}
                               alt=""
                               fill
-                              placeholder="blur"
                               sizes="160px"
                               className="object-cover transition-transform duration-300 group-hover:scale-105"
                             />
+                          ) : (
+                            f && (
+                              <Image
+                                src={f.src}
+                                alt=""
+                                fill
+                                placeholder="blur"
+                                sizes="160px"
+                                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                            )
                           )}
                         </span>
                         <span className="titulo mt-3 block text-xl group-hover:text-frambuesa-oscuro">{o.nombre}</span>
