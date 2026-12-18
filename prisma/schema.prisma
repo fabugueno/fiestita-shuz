@@ -1,0 +1,111 @@
+// Esquema de la base de datos del panel. Cambios: editar aquí y correr `npm run db:migrar`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Autenticación (tablas que usa Better Auth; los nombres de campo deben coincidir) ----------
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  // plugin admin de Better Auth. Hoy todos son "admin"; el campo queda para sumar roles después.
+  role          String?   @default("admin")
+  banned        Boolean?  @default(false)
+  banReason     String?
+  banExpires    DateTime?
+
+  sessions  Session[]
+  accounts  Account[]
+  auditoria Auditoria[]
+
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String
+  impersonatedBy String?
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  // hash Argon2id de la contraseña (nunca la contraseña)
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Seguridad propia ----------
+
+// Cada intento de ingreso, para bloquear por cuenta y por IP. Se puede purgar lo de más de 30 días.
+model IntentoIngreso {
+  id        String   @id @default(cuid())
+  email     String
+  ip        String
+  exitoso   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([ip, createdAt])
+  @@map("intento_ingreso")
+}
+
+// Bitácora: quién hizo qué, cuándo y desde qué IP. Solo se inserta, nunca se edita.
+model Auditoria {
+  id        String   @id @default(cuid())
+  accion    String
+  detalle   String?
+  ip        String?
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("auditoria")
+}

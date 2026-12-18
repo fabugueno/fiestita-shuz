@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Paleta tomada del logo: frambuesa sobre crema rosada, cacao para el texto, mantequilla como único acento. */
+@theme {
+  --color-frambuesa: #c2264e;
+  --color-frambuesa-oscuro: #8a1b39;
+  --color-rosa: #f7dde3;
+  --color-crema: #fff7f4;
+  --color-cacao: #3b1f28;
+  --color-cacao-suave: #6e4f58;
+  --color-mantequilla: #f6d38a;
+  --color-linea: #ecd3d9;
+}
+
+@theme inline {
+  --font-display: var(--font-righteous), system-ui, sans-serif;
+  --font-sans: var(--font-quicksand), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-crema);
+  color: var(--color-cacao);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-frambuesa-oscuro);
+  outline-offset: 3px;
+}
+.oscuro :focus-visible {
+  outline-color: var(--color-mantequilla);
+}
+
+@layer components {
+  /* Títulos: Righteous, retro redondeada como las letras del logo */
+  .titulo {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.7rem 1.4rem;
+    border-radius: 999px;
+    background: var(--color-frambuesa);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    transition: background-color 0.15s, transform 0.1s;
+  }
+  .btn:hover {
+    background: var(--color-frambuesa-oscuro);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  /* Variante clara, para fondos frambuesa o video */
+  .btn-claro {
+    background: var(--color-crema);
+    color: var(--color-frambuesa-oscuro);
+  }
+  .btn-claro:hover {
+    background: var(--color-rosa);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

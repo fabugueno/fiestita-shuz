@@ -1,0 +1,16 @@
+# Postgres solo para desarrollo. Uso: docker compose up -d
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fiestitas
+      POSTGRES_DB: fiestitas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+    ports:
+      # solo en esta máquina, no expuesto a la red
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - datos:/var/lib/postgresql/data
+volumes:
+  datos:
